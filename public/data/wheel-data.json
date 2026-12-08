@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "config": {
+    "distributionMode": "mixed",
+    "createdAt": null,
+    "updatedAt": null,
+    "activeConfigurationId": null,
+    "activeConfigurationName": null
+  },
+  "elements": [],
+  "drawHistory": [],
+  "changeLog": [],
+  "savedConfigurations": []
+}
