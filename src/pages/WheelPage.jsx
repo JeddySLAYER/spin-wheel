@@ -78,7 +78,7 @@ export default function WheelPage() {
     setSpinning(true)
 
     const align = result.draw.targetRotation % 360
-    setRotation((current) => nextRotation(current, align, 5))
+    setRotation((current) => nextRotation(current, align, 7))
   }
 
   function handleSpinEnd() {
@@ -93,13 +93,7 @@ export default function WheelPage() {
       setFeedback({ tone: 'error', messages: result.errors })
       return
     }
-
-    setFeedback({
-      tone: 'success',
-      messages: [
-        `Tirage validé : prix « ${result.entry.prizeName || result.entry.elementName} » enregistré.`,
-      ],
-    })
+    setFeedback(null)
   }
 
   function handleInvalidate() {
@@ -108,13 +102,7 @@ export default function WheelPage() {
       setFeedback({ tone: 'error', messages: result.errors })
       return
     }
-
-    setFeedback({
-      tone: 'warning',
-      messages: [
-        `Tirage invalidé : prix « ${result.entry.prizeName || result.entry.elementName} » conservé dans l’historique.`,
-      ],
-    })
+    setFeedback(null)
   }
 
   if (isEmpty || !isConfigured) {
@@ -147,9 +135,7 @@ export default function WheelPage() {
       <div className="page-header">
         <div>
           <h1>Roue</h1>
-          <p className="page-lead">
-            Tirage pondéré fata — après l’arrêt, validez ou invalidez immédiatement le prix tiré.
-          </p>
+          <p className="page-lead">Tirage pondéré fata.</p>
         </div>
         <div className="page-header-actions">
           <button
@@ -225,7 +211,6 @@ export default function WheelPage() {
                     {element.remainingQuantity}
                     <span className="muted"> / {element.initialQuantity}</span>
                   </strong>
-                  <span className="qty-proportion">{Number(element.proportion).toFixed(1)} %</span>
                 </li>
               ))}
             </ul>
@@ -233,10 +218,6 @@ export default function WheelPage() {
 
           <div className="panel">
             <h2>Contrôles</h2>
-            <p className="muted">
-              Dès que la roue s’arrête, le prix tiré doit être validé ou invalidé. Aucune autre action
-              n’est possible avant cette décision.
-            </p>
             <div className="form-actions" style={{ justifyContent: 'flex-start' }}>
               <button
                 type="button"

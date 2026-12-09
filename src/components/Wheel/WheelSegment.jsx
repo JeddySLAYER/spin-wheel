@@ -18,9 +18,12 @@ export default function WheelSegment({ segment, cx, cy, radius }) {
   const path = describeArc(cx, cy, radius, segment.startAngle, segment.endAngle)
   const labelRadius = radius * 0.62
   const labelPos = polarToCartesian(cx, cy, labelRadius, segment.midAngle)
-  const showLabel = segment.sweepAngle >= 18
-  const shortName =
-    segment.name.length > 14 ? `${segment.name.slice(0, 13)}…` : segment.name
+  const name = String(segment.name || '')
+  const shortName = name.length > 14 ? `${name.slice(0, 13)}…` : name
+  // Les petits segments (ex. « X ») gardaient le texte masqué sous 18° (~5 %).
+  const showLabel =
+    segment.sweepAngle >= 8 || (segment.sweepAngle >= 5 && shortName.length <= 4)
+  const fontSize = segment.sweepAngle < 14 ? 11 : 13
 
   return (
     <g className="wheel-segment">
@@ -30,7 +33,7 @@ export default function WheelSegment({ segment, cx, cy, radius }) {
           x={labelPos.x}
           y={labelPos.y}
           fill={contrastText(segment.color)}
-          fontSize="13"
+          fontSize={fontSize}
           fontWeight="700"
           textAnchor="middle"
           dominantBaseline="middle"

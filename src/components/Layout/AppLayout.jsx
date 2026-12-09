@@ -5,7 +5,7 @@ import { useWheelStore } from '../../context/WheelContext.jsx'
 import { EXPORT_FORMATS } from '../../services/exportService.js'
 
 export default function AppLayout() {
-  const { exportData, importJson, decisionRequired, awaitingDecision, isEmpty } = useWheelStore()
+  const { exportData, importJson, decisionRequired, isEmpty } = useWheelStore()
   const { theme, toggleTheme, logoSrc } = useTheme()
   const fileInputRef = useRef(null)
   const exportMenuRef = useRef(null)
@@ -184,12 +184,6 @@ export default function AppLayout() {
           />
         </div>
       </header>
-
-      {awaitingDecision && (
-        <div className="decision-banner" role="status">
-          Décidez si le tirage est validé ou invalidé avant de continuer.
-        </div>
-      )}
 
       <main className="app-main">
         <Outlet />

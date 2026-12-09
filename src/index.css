@@ -711,7 +711,8 @@ textarea {
 }
 
 .wheel-disk.is-spinning {
-  transition: transform 4.6s cubic-bezier(0.12, 0.75, 0.08, 1);
+  /* Phase rapide prolongée, puis freinage plus tardif. */
+  transition: transform 14s cubic-bezier(0.22, 0.08, 0.12, 1);
 }
 
 .quantity-list {
@@ -752,6 +753,25 @@ textarea {
 .modal-backdrop-blocking {
   z-index: 80;
   pointer-events: auto;
+}
+
+.modal-backdrop-result {
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.celebration-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.modal-backdrop-result .modal-card-result {
+  position: relative;
+  z-index: 1;
 }
 
 .modal-lock-hint {
@@ -810,6 +830,58 @@ textarea {
   align-items: center;
   gap: 0.65rem;
   font-size: 1.6rem;
+}
+
+.modal-card-result {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background:
+    radial-gradient(circle at top, var(--accent-soft), transparent 55%),
+    var(--bg-panel);
+  text-align: center;
+  align-items: center;
+  animation: result-pop 0.45s ease-out;
+}
+
+.modal-card-result .modal-eyebrow {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.modal-title-result {
+  justify-content: center;
+  font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+  margin: 0;
+}
+
+.result-prize {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 0.35rem 0 0;
+  padding: 0.85rem 1.15rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: var(--bg-elevated);
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  letter-spacing: -0.02em;
+}
+
+.modal-card-result .modal-actions {
+  width: 100%;
+  justify-content: center;
+}
+
+@keyframes result-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .modal-actions {
