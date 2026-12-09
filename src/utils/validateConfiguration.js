@@ -33,7 +33,7 @@ export function validateConfiguration(elements = []) {
     } else {
       const key = element.name.trim().toLowerCase()
       if (names.has(key)) {
-        warnings.push(`Le nom « ${element.name.trim()} » est utilisé plusieurs fois.`)
+        errors.push(`Le nom « ${element.name.trim()} » est déjà utilisé. Choisissez un nom unique.`)
       }
       names.set(key, true)
     }

@@ -2,7 +2,7 @@ import History from '../components/History/History.jsx'
 import { useWheelStore } from '../context/WheelContext.jsx'
 
 export default function HistoryPage() {
-  const { drawHistory, changeLog } = useWheelStore()
+  const { drawHistory, changeLog, savedConfigurations } = useWheelStore()
 
   return (
     <section className="page">
@@ -10,12 +10,16 @@ export default function HistoryPage() {
         <div>
           <h1>Historique</h1>
           <p className="page-lead">
-            Chaque tirage fata conserve le prix obtenu, qu’il ait été validé ou invalidé.
+            Tirages, roues sauvegardées et modifications faites depuis la roue.
           </p>
         </div>
       </div>
 
-      <History drawHistory={drawHistory} changeLog={changeLog} />
+      <History
+        drawHistory={drawHistory}
+        changeLog={changeLog}
+        savedConfigurations={savedConfigurations}
+      />
     </section>
   )
 }

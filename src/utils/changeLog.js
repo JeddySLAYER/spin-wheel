@@ -1,3 +1,4 @@
+import { CHANGE_SOURCES } from './defaults.js'
 import { createId } from './ids.js'
 
 /**
@@ -11,6 +12,7 @@ export function createChangeLogEntry({
   oldValue = null,
   newValue = null,
   description = '',
+  source = CHANGE_SOURCES.SETUP,
 } = {}) {
   const now = new Date()
 
@@ -22,6 +24,7 @@ export function createChangeLogEntry({
     field,
     oldValue,
     newValue,
+    source,
     date: now.toISOString().slice(0, 10),
     time: now.toTimeString().slice(0, 8),
     timestamp: now.toISOString(),

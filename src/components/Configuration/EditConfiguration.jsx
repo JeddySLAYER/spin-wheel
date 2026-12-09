@@ -6,7 +6,10 @@ import {
   getEmptyElementDraft,
   getElementsWithProportions,
 } from '../../services/wheelService.js'
+import { CHANGE_SOURCES } from '../../utils/defaults.js'
 import { validateConfiguration } from '../../utils/validateConfiguration.js'
+
+const LIVE_EDIT = { source: CHANGE_SOURCES.LIVE }
 
 export default function EditConfiguration({
   elements,
@@ -43,13 +46,13 @@ export default function EditConfiguration({
     if (locked) return
 
     if (editingId) {
-      const result = updateElement(editingId, formValue)
+      const result = updateElement(editingId, formValue, LIVE_EDIT)
       showResult(result, `« ${formValue.name} » mis à jour.`)
       if (result.ok) resetForm(result.data.elements)
       return
     }
 
-    const result = addElement(formValue)
+    const result = addElement(formValue, LIVE_EDIT)
     showResult(result, `« ${formValue.name} » ajouté.`)
     if (result.ok) resetForm(result.data.elements)
   }
@@ -75,7 +78,7 @@ export default function EditConfiguration({
     const confirmed = window.confirm(`Supprimer « ${element.name} » ?`)
     if (!confirmed) return
 
-    const result = removeElement(element.id)
+    const result = removeElement(element.id, LIVE_EDIT)
     showResult(result, `« ${element.name} » supprimé.`)
     if (result.ok && editingId === element.id) {
       resetForm(result.data.elements)

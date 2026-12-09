@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import EditConfiguration from '../components/Configuration/EditConfiguration.jsx'
 import ResultModal from '../components/Results/ResultModal.jsx'
@@ -48,7 +48,10 @@ export default function WheelPage() {
     removeElement,
   } = useWheelStore()
 
-  const [rotation, setRotation] = useState(0)
+  const [rotation, setRotation] = useState(() => {
+    if (pendingDraw?.targetRotation == null) return 0
+    return ((Number(pendingDraw.targetRotation) % 360) + 360) % 360
+  })
   const [spinning, setSpinning] = useState(false)
   const [feedback, setFeedback] = useState(null)
   const [editOpen, setEditOpen] = useState(false)
@@ -56,6 +59,11 @@ export default function WheelPage() {
   const angles = useMemo(() => calculateAngles(elements), [elements])
   const enriched = useMemo(() => getElementsWithProportions(elements), [elements])
   const drawable = canSpin(elements)
+
+  useEffect(() => {
+    if (!awaitingDecision || pendingDraw?.targetRotation == null) return
+    setRotation(((Number(pendingDraw.targetRotation) % 360) + 360) % 360)
+  }, [awaitingDecision, pendingDraw])
 
   function handleSpin() {
     if (spinning || decisionRequired || !drawable || editOpen) return

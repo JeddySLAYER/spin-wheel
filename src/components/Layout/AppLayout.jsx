@@ -1,23 +1,48 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '../../context/ThemeContext.jsx'
 import { useWheelStore } from '../../context/WheelContext.jsx'
+import { EXPORT_FORMATS } from '../../services/exportService.js'
 
 export default function AppLayout() {
-  const { exportJson, importJson, decisionRequired, awaitingDecision, isEmpty } = useWheelStore()
+  const { exportData, importJson, decisionRequired, awaitingDecision, isEmpty } = useWheelStore()
   const { theme, toggleTheme, logoSrc } = useTheme()
   const fileInputRef = useRef(null)
+  const exportMenuRef = useRef(null)
   const [toast, setToast] = useState(null)
+  const [exportOpen, setExportOpen] = useState(false)
 
   function showToast(tone, message) {
     setToast({ tone, message })
     window.setTimeout(() => setToast(null), 3200)
   }
 
-  function handleExport() {
+  useEffect(() => {
+    if (!exportOpen) return undefined
+
+    function handlePointerDown(event) {
+      if (!exportMenuRef.current?.contains(event.target)) {
+        setExportOpen(false)
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setExportOpen(false)
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [exportOpen])
+
+  async function handleExport(format) {
+    setExportOpen(false)
     try {
-      const filename = exportJson()
-      showToast('success', `Export réussi : ${filename || 'fichier JSON'}`)
+      const filename = await exportData(format)
+      showToast('success', `Export réussi : ${filename || format.toUpperCase()}`)
     } catch (error) {
       showToast('error', error.message || 'Export impossible.')
     }
@@ -88,6 +113,16 @@ export default function AppLayout() {
           >
             Historique
           </NavLink>
+          <NavLink
+            to="/manuel"
+            className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+            onClick={(event) => {
+              if (decisionRequired) event.preventDefault()
+            }}
+            aria-disabled={decisionRequired}
+          >
+            Manuel
+          </NavLink>
         </nav>
 
         <div className="header-actions">
@@ -101,15 +136,37 @@ export default function AppLayout() {
           >
             {theme === 'dark' ? 'Clair' : 'Sombre'}
           </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={handleExport}
-            disabled={decisionRequired}
-            title={isEmpty ? 'Exporter la structure vide' : 'Exporter les données'}
-          >
-            Exporter JSON
-          </button>
+
+          <div className="export-menu" ref={exportMenuRef}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setExportOpen((open) => !open)}
+              disabled={decisionRequired}
+              aria-expanded={exportOpen}
+              aria-haspopup="menu"
+              title={isEmpty ? 'Exporter la structure vide' : 'Exporter les données'}
+            >
+              Exporter
+            </button>
+            {exportOpen && (
+              <div className="export-dropdown" role="menu" aria-label="Formats d’export">
+                {EXPORT_FORMATS.map((format) => (
+                  <button
+                    key={format.id}
+                    type="button"
+                    className="export-dropdown-item"
+                    role="menuitem"
+                    onClick={() => handleExport(format.id)}
+                  >
+                    {format.label}
+                    <span className="muted">.{format.extension}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
             className="btn btn-ghost"

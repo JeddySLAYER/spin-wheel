@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { DRAW_STATUS } from '../../utils/defaults.js'
+import { CHANGE_SOURCES, DRAW_STATUS } from '../../utils/defaults.js'
 import ChangeLogItem from './ChangeLogItem.jsx'
 import HistoryItem from './HistoryItem.jsx'
 
@@ -9,7 +9,11 @@ const FILTERS = [
   { id: DRAW_STATUS.INVALIDATED, label: 'Invalidés' },
 ]
 
-export default function History({ drawHistory = [], changeLog = [] }) {
+export default function History({
+  drawHistory = [],
+  changeLog = [],
+  savedConfigurations = [],
+}) {
   const [filter, setFilter] = useState('all')
 
   const validatedCount = drawHistory.filter((item) => item.status === DRAW_STATUS.VALIDATED).length
@@ -22,28 +26,10 @@ export default function History({ drawHistory = [], changeLog = [] }) {
     return drawHistory.filter((item) => item.status === filter)
   }, [drawHistory, filter])
 
-  const frequency = useMemo(() => {
-    const all = new Map()
-    const validated = new Map()
-
-    drawHistory.forEach((entry) => {
-      const key = entry.prizeName || entry.elementName || '—'
-      all.set(key, (all.get(key) || 0) + 1)
-      if (entry.status === DRAW_STATUS.VALIDATED) {
-        validated.set(key, (validated.get(key) || 0) + 1)
-      }
-    })
-
-    const rank = (map) =>
-      [...map.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5)
-
-    return {
-      all: rank(all),
-      validated: rank(validated),
-    }
-  }, [drawHistory])
+  const liveChanges = useMemo(
+    () => changeLog.filter((entry) => entry.source === CHANGE_SOURCES.LIVE),
+    [changeLog],
+  )
 
   return (
     <div className="history-layout">
@@ -52,7 +38,7 @@ export default function History({ drawHistory = [], changeLog = [] }) {
           <div>
             <h2>Tirages</h2>
             <p className="muted">
-              Chaque ligne montre le prix tiré, qu’il ait été validé ou invalidé.
+              Résultats obtenus, qu’ils aient été validés ou invalidés.
             </p>
           </div>
         </div>
@@ -98,48 +84,54 @@ export default function History({ drawHistory = [], changeLog = [] }) {
 
       <aside className="history-side">
         <section className="panel">
-          <h2>Prix les plus sortis</h2>
-          <p className="muted">Tous les tirages, validés et invalidés.</p>
+          <h2>Roues configurées</h2>
+          <p className="muted">Configurations sauvegardées et réutilisables.</p>
 
-          {frequency.all.length === 0 ? (
-            <p className="muted empty-history">Pas encore de tirage.</p>
+          {savedConfigurations.length === 0 ? (
+            <p className="muted empty-history">Aucune roue sauvegardée pour le moment.</p>
           ) : (
-            <ul className="frequency-list">
-              {frequency.all.map(([name, count]) => (
-                <li key={name}>
-                  <span className="frequency-prize">{name}</span>
-                  <strong>{count}</strong>
+            <ul className="history-config-list">
+              {savedConfigurations.map((item) => (
+                <li key={item.id} className="history-config-card">
+                  <div>
+                    <strong>{item.name}</strong>
+                    <p className="muted">
+                      {item.date} {item.time} · {item.elementCount} élément(s) ·{' '}
+                      {item.totalRemaining} quantité(s)
+                    </p>
+                    {item.note ? <p className="history-config-note">{item.note}</p> : null}
+                  </div>
+                  {item.elements?.length > 0 && (
+                    <ul className="history-config-prizes">
+                      {item.elements.map((element) => (
+                        <li key={element.id}>
+                          <span
+                            className="draw-result-swatch"
+                            style={{ background: element.color }}
+                            aria-hidden
+                          />
+                          <span>{element.name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
           )}
-
-          {frequency.validated.length > 0 && (
-            <>
-              <h3 className="frequency-subtitle">Validés uniquement</h3>
-              <ul className="frequency-list">
-                {frequency.validated.map(([name, count]) => (
-                  <li key={`v-${name}`}>
-                    <span className="frequency-prize">{name}</span>
-                    <strong>{count}</strong>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
         </section>
 
         <section className="panel">
-          <h2>Journal des modifications</h2>
+          <h2>Modifications en plein tirage</h2>
           <p className="muted">
-            Trace distincte des changements manuels de configuration.
+            Changements faits depuis la roue (icône crayon), hors configuration initiale.
           </p>
 
-          {changeLog.length === 0 ? (
-            <p className="muted empty-history">Aucune modification manuelle enregistrée.</p>
+          {liveChanges.length === 0 ? (
+            <p className="muted empty-history">Aucune modification en cours de session.</p>
           ) : (
             <div className="changelog-list">
-              {changeLog.map((entry) => (
+              {liveChanges.map((entry) => (
                 <ChangeLogItem key={entry.id} entry={entry} />
               ))}
             </div>

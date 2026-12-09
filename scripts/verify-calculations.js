@@ -193,6 +193,16 @@ console.log('\nCas 6 — configuration invalide')
     invalid.errors.some((error) => error.toLowerCase().includes('nom')),
     'erreur nom manquant',
   )
+
+  const duplicate = validateConfiguration([
+    el({ id: 'A', name: 'Cadeau', qty: 1 }),
+    el({ id: 'B', name: 'cadeau', qty: 1 }),
+  ])
+  assert(!duplicate.valid, 'doublon de nom rejeté')
+  assert(
+    duplicate.errors.some((error) => error.toLowerCase().includes('déjà utilisé')),
+    'erreur nom déjà utilisé',
+  )
 }
 
 // --- Cas 7 : selectWinner pondéré ---

@@ -35,19 +35,38 @@ function normalizeSavedConfigurations(savedConfigurations = []) {
     }))
 }
 
-function normalizePayload(parsed) {
+function normalizePendingDraw(pendingDraw) {
+  if (!pendingDraw || typeof pendingDraw !== 'object') return null
+  if (!pendingDraw.id || !pendingDraw.elementId) return null
+
+  return {
+    ...pendingDraw,
+    prizeName: pendingDraw.prizeName || pendingDraw.elementName || '—',
+    elementName: pendingDraw.elementName || pendingDraw.prizeName || '—',
+    status: DRAW_STATUS.PENDING,
+    proportion: Number(pendingDraw.proportion) || 0,
+  }
+}
+
+function coreFields(parsed = {}) {
   const empty = createEmptyData()
   return {
-    ...empty,
-    ...parsed,
     version: DATA_VERSION,
     config: {
       ...empty.config,
       ...(parsed.config || {}),
     },
+    elements: Array.isArray(parsed.elements) ? parsed.elements : [],
     drawHistory: normalizeDrawHistory(parsed.drawHistory),
     changeLog: Array.isArray(parsed.changeLog) ? parsed.changeLog : [],
     savedConfigurations: normalizeSavedConfigurations(parsed.savedConfigurations),
+  }
+}
+
+function normalizePayload(parsed, { keepPending = true } = {}) {
+  return {
+    ...coreFields(parsed),
+    pendingDraw: keepPending ? normalizePendingDraw(parsed.pendingDraw) : null,
   }
 }
 
@@ -63,7 +82,7 @@ export function loadData() {
       return createEmptyData()
     }
 
-    return normalizePayload(parsed)
+    return normalizePayload(parsed, { keepPending: true })
   } catch {
     return createEmptyData()
   }
@@ -71,10 +90,11 @@ export function loadData() {
 
 export function saveData(data) {
   const payload = {
-    ...data,
+    ...coreFields(data),
+    pendingDraw: normalizePendingDraw(data.pendingDraw),
     version: DATA_VERSION,
     config: {
-      ...data.config,
+      ...coreFields(data).config,
       updatedAt: new Date().toISOString(),
       createdAt: data.config?.createdAt || new Date().toISOString(),
     },
@@ -95,8 +115,9 @@ export function buildExportFilename(prefix = 'fata-wheel') {
 }
 
 export function exportDataToFile(data, filename = buildExportFilename()) {
+  // L’export JSON est une sauvegarde propre : pas de tirage en cours.
   const payload = {
-    ...data,
+    ...coreFields(data),
     version: DATA_VERSION,
     exportedAt: new Date().toISOString(),
   }
@@ -126,7 +147,8 @@ export function importDataFromFile(file) {
           return
         }
 
-        resolve(normalizePayload({ ...parsed, version: DATA_VERSION }))
+        // Un import remplace l’état : aucun tirage en cours conservé.
+        resolve(normalizePayload({ ...parsed, version: DATA_VERSION }, { keepPending: false }))
       } catch {
         reject(new Error('Impossible de lire le fichier JSON.'))
       }

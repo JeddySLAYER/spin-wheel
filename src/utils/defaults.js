@@ -34,6 +34,12 @@ export const CHANGE_TYPES = {
   DELETE_CONFIGURATION: 'suppression_configuration',
 }
 
+/** Origine d’une modification journalisée (filtre historique). */
+export const CHANGE_SOURCES = {
+  SETUP: 'setup',
+  LIVE: 'live',
+}
+
 /** Palette de segments distincts (chaque portion a sa propre couleur). */
 export const SEGMENT_COLORS = [
   '#E4572E',
@@ -62,6 +68,8 @@ export function createEmptyData() {
     drawHistory: [],
     changeLog: [],
     savedConfigurations: [],
+    /** Tirage en attente de décision (hors historique jusqu’à valider/invalider). */
+    pendingDraw: null,
   }
 }
 

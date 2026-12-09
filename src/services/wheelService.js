@@ -31,7 +31,7 @@ function syncActiveFlag(element) {
 /**
  * Ajoute un élément à la configuration.
  */
-export function addElement(data, draft) {
+export function addElement(data, draft, options = {}) {
   const element = syncActiveFlag(
     createElement({
       ...draft,
@@ -51,6 +51,7 @@ export function addElement(data, draft) {
     elementName: element.name,
     newValue: element,
     description: `Ajout de « ${element.name} »`,
+    source: options.source,
   })
 
   return {
@@ -75,7 +76,7 @@ export function addElement(data, draft) {
 /**
  * Met à jour un élément et journalise les champs modifiés.
  */
-export function updateElement(data, elementId, patch) {
+export function updateElement(data, elementId, patch, options = {}) {
   const index = data.elements.findIndex((item) => item.id === elementId)
   if (index === -1) {
     return { ok: false, errors: ['Élément introuvable.'], warnings: [], data }
@@ -118,6 +119,7 @@ export function updateElement(data, elementId, patch) {
           oldValue: previous[field],
           newValue: merged[field],
           description: `Modification ${label} de « ${merged.name} »`,
+          source: options.source,
         }),
       )
     }
@@ -135,7 +137,7 @@ export function updateElement(data, elementId, patch) {
 /**
  * Supprime un élément.
  */
-export function removeElement(data, elementId) {
+export function removeElement(data, elementId, options = {}) {
   const target = data.elements.find((item) => item.id === elementId)
   if (!target) {
     return { ok: false, errors: ['Élément introuvable.'], warnings: [], data }
@@ -157,6 +159,7 @@ export function removeElement(data, elementId) {
     elementName: target.name,
     oldValue: target,
     description: `Suppression de « ${target.name} »`,
+    source: options.source,
   })
 
   return {
@@ -235,7 +238,8 @@ function toHistoryEntry(draw, status) {
 
 /**
  * Effectue un tirage pondéré sans modifier les quantités ni l’historique.
- * Le résultat reste en mémoire jusqu’à validation ou invalidation obligatoire.
+ * Le résultat reste hors historique jusqu’à validation ou invalidation obligatoire
+ * (persisté séparément dans le LocalStorage).
  */
 export function performDraw(data, options = {}) {
   if (!canSpin(data.elements)) {

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { exportData as exportDataService } from '../services/exportService.js'
 import {
   clearData,
-  exportDataToFile,
   importDataFromFile,
   loadData,
   saveData,
@@ -25,11 +25,23 @@ import { validateConfiguration } from '../utils/validateConfiguration.js'
 
 const WheelContext = createContext(null)
 
+function splitLoadedState(loaded) {
+  const pendingDraw = loaded.pendingDraw || null
+  const { pendingDraw: _ignored, ...data } = loaded
+  return {
+    data: { ...data, pendingDraw: null },
+    pendingDraw,
+    // Après rechargement, toute décision en cours doit être tranchée tout de suite.
+    awaitingDecision: Boolean(pendingDraw),
+  }
+}
+
 export function WheelProvider({ children }) {
-  const [data, setData] = useState(() => loadData())
+  const [initial] = useState(() => splitLoadedState(loadData()))
+  const [data, setData] = useState(initial.data)
   const [hydrated, setHydrated] = useState(false)
-  const [pendingDraw, setPendingDraw] = useState(null)
-  const [awaitingDecision, setAwaitingDecision] = useState(false)
+  const [pendingDraw, setPendingDraw] = useState(initial.pendingDraw)
+  const [awaitingDecision, setAwaitingDecision] = useState(initial.awaitingDecision)
 
   useEffect(() => {
     setHydrated(true)
@@ -37,13 +49,15 @@ export function WheelProvider({ children }) {
 
   useEffect(() => {
     if (!hydrated) return
-    saveData(data)
-  }, [data, hydrated])
+    saveData({ ...data, pendingDraw })
+  }, [data, pendingDraw, hydrated])
 
   const decisionRequired = Boolean(pendingDraw) || awaitingDecision
 
   const replaceData = useCallback((nextData) => {
-    setData(nextData)
+    setData({ ...nextData, pendingDraw: null })
+    setPendingDraw(null)
+    setAwaitingDecision(false)
   }, [])
 
   const resetData = useCallback(() => {
@@ -52,11 +66,13 @@ export function WheelProvider({ children }) {
     }
     const empty = clearData()
     setData(empty)
+    setPendingDraw(null)
+    setAwaitingDecision(false)
     return empty
   }, [pendingDraw, awaitingDecision])
 
-  const exportJson = useCallback(() => {
-    return exportDataToFile(data)
+  const exportData = useCallback(async (format = 'json') => {
+    return exportDataService(data, format)
   }, [data])
 
   const importJson = useCallback(async (file) => {
@@ -64,33 +80,35 @@ export function WheelProvider({ children }) {
       throw new Error('Terminez d’abord le tirage en cours (valider ou invalider).')
     }
     const imported = await importDataFromFile(file)
-    setData(imported)
+    setData({ ...imported, pendingDraw: null })
+    setPendingDraw(null)
+    setAwaitingDecision(false)
     return imported
   }, [data, pendingDraw, awaitingDecision])
 
-  const addElement = useCallback((draft) => {
+  const addElement = useCallback((draft, options) => {
     if (pendingDraw || awaitingDecision) {
       return { ok: false, errors: ['Terminez d’abord le tirage en cours.'], data }
     }
-    const result = addElementService(data, draft)
+    const result = addElementService(data, draft, options)
     if (result.ok) setData(result.data)
     return result
   }, [data, pendingDraw, awaitingDecision])
 
-  const updateElement = useCallback((elementId, patch) => {
+  const updateElement = useCallback((elementId, patch, options) => {
     if (pendingDraw || awaitingDecision) {
       return { ok: false, errors: ['Terminez d’abord le tirage en cours.'], data }
     }
-    const result = updateElementService(data, elementId, patch)
+    const result = updateElementService(data, elementId, patch, options)
     if (result.ok) setData(result.data)
     return result
   }, [data, pendingDraw, awaitingDecision])
 
-  const removeElement = useCallback((elementId) => {
+  const removeElement = useCallback((elementId, options) => {
     if (pendingDraw || awaitingDecision) {
       return { ok: false, errors: ['Terminez d’abord le tirage en cours.'], data }
     }
-    const result = removeElementService(data, elementId)
+    const result = removeElementService(data, elementId, options)
     if (result.ok) setData(result.data)
     return result
   }, [data, pendingDraw, awaitingDecision])
@@ -196,7 +214,7 @@ export function WheelProvider({ children }) {
       saveConfiguration,
       restoreConfiguration,
       deleteSavedConfiguration,
-      exportJson,
+      exportData,
       importJson,
       addElement,
       updateElement,
@@ -220,7 +238,7 @@ export function WheelProvider({ children }) {
       saveConfiguration,
       restoreConfiguration,
       deleteSavedConfiguration,
-      exportJson,
+      exportData,
       importJson,
       addElement,
       updateElement,

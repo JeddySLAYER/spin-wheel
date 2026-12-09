@@ -196,6 +196,45 @@ textarea {
   flex-wrap: wrap;
 }
 
+.export-menu {
+  position: relative;
+}
+
+.export-dropdown {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  min-width: 10.5rem;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-panel);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.export-dropdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.export-dropdown-item:hover {
+  background: var(--accent-soft);
+}
+
 .app-main {
   width: min(1120px, calc(100% - 2rem));
   margin: 0 auto;
@@ -1065,6 +1104,77 @@ textarea {
   margin-top: 1rem;
 }
 
+.history-config-list {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.history-config-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  background: var(--bg-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.history-config-note {
+  margin-top: 0.25rem;
+  font-size: 0.92rem;
+}
+
+.history-config-prizes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+}
+
+.history-config-prizes li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.history-config-prizes .draw-result-swatch {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.manual-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.manual-layout .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.manual-list {
+  margin: 0.15rem 0 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: var(--text-muted);
+}
+
+.manual-list strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
 @media (max-width: 900px) {
   .app-header {
     grid-template-columns: 1fr;
@@ -1084,7 +1194,8 @@ textarea {
   .wheel-layout,
   .form-grid,
   .element-meta,
-  .saved-config-form {
+  .saved-config-form,
+  .manual-layout {
     grid-template-columns: 1fr;
     flex-direction: column;
   }
