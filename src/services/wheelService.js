@@ -32,9 +32,13 @@ function syncActiveFlag(element) {
  * Ajoute un élément à la configuration.
  */
 export function addElement(data, draft, options = {}) {
+  const initialQuantity = Number(draft.initialQuantity ?? 1)
   const element = syncActiveFlag(
     createElement({
       ...draft,
+      initialQuantity,
+      // Création : pas de restante saisie — elle part égale à l’initiale.
+      remainingQuantity: initialQuantity,
       color: draft.color || nextSegmentColor(data.elements),
     }),
   )

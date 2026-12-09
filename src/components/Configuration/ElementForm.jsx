@@ -9,6 +9,7 @@ export default function ElementForm({
   title = 'Élément',
 }) {
   const isFixed = value.distributionMode === DISTRIBUTION_MODES.FIXED
+  const isEditing = Boolean(value.id)
 
   function update(field, next) {
     onChange({ ...value, [field]: next })
@@ -18,7 +19,8 @@ export default function ElementForm({
     const numeric = raw === '' ? '' : Math.max(0, Number(raw))
     const next = { ...value, [field]: numeric }
 
-    if (field === 'initialQuantity' && value.id === undefined) {
+    // À la création, la restante suit toujours l’initiale (pas de saisie séparée).
+    if (field === 'initialQuantity' && !isEditing) {
       next.remainingQuantity = numeric
     }
 
@@ -27,6 +29,11 @@ export default function ElementForm({
 
   function handleSubmit(event) {
     event.preventDefault()
+    if (!isEditing) {
+      const initialQuantity = Number(value.initialQuantity) || 0
+      onSubmit({ ...value, remainingQuantity: initialQuantity })
+      return
+    }
     onSubmit(value)
   }
 
@@ -70,17 +77,19 @@ export default function ElementForm({
           />
         </label>
 
-        <label className="field">
-          <span>Quantité restante</span>
-          <input
-            type="number"
-            min="0"
-            step="1"
-            value={value.remainingQuantity}
-            onChange={(event) => handleQuantityChange('remainingQuantity', event.target.value)}
-            required
-          />
-        </label>
+        {isEditing && (
+          <label className="field">
+            <span>Quantité restante</span>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={value.remainingQuantity}
+              onChange={(event) => handleQuantityChange('remainingQuantity', event.target.value)}
+              required
+            />
+          </label>
+        )}
 
         <label className="field">
           <span>Mode de répartition</span>
